@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20241107 created by Truong Hy.
+# GNU make file v20261217 created by Truong Hy.
 #
 # Prepares environment to support building an SD card image.
 

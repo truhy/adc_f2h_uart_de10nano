@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20241107 created by Truong Hy.
+# GNU make file v20261217 created by Truong Hy.
 #
 # Prepares and executes Bash script to build an SD card image.
 #
@@ -24,7 +24,7 @@ include Makefile-sd-env.mk
 
 SD_SCRIPT := make-sd-tru.sh
 
-DBG_SDOUTPATH := $(SD_OUT_PATH)/Debug
+DBG_SDOUTPATH := $(SD_OUT_PATH)/debug
 DBG_SDOUTSUBPATH := $(DBG_SDOUTPATH)/sd-out
 DBG_SDIMG := $(DBG_SDOUTSUBPATH)/$(SD_PROGRAM_NAME).sd.img
 DBG_SDTMP := $(DBG_SDOUTSUBPATH)/$(SD_PROGRAM_NAME).sd.~img
@@ -38,7 +38,7 @@ DBG_SDP2FILES := $(wildcard $(DBG_SDP2PATH)/*)
 DBG_SDP3FILES := $(wildcard $(DBG_SDP3PATH)/*)
 DBG_SDP4FILES := $(wildcard $(DBG_SDP4PATH)/*)
 
-REL_SDOUTPATH := $(SD_OUT_PATH)/Release
+REL_SDOUTPATH := $(SD_OUT_PATH)/release
 REL_SDOUTSUBPATH := $(REL_SDOUTPATH)/sd-out
 REL_SDIMG := $(REL_SDOUTSUBPATH)/$(SD_PROGRAM_NAME).sd.img
 REL_SDTMP := $(REL_SDOUTSUBPATH)/$(SD_PROGRAM_NAME).sd.~img
@@ -108,12 +108,12 @@ clean2:
 
 # Clean sublevel 1 folder
 clean1: clean2
-	@if [ -d "$(DBG_SDOUTPATH)" ] && [ -z "$$(ls -A $(DBG_SDOUTPATH))" ]; then echo rm -df $(DBG_SDOUTPATH); rm -df $(DBG_SDOUTPATH); fi
-	@if [ -d "$(REL_SDOUTPATH)" ] && [ -z "$$(ls -A $(REL_SDOUTPATH))" ]; then echo rm -df $(REL_SDOUTPATH); rm -df $(REL_SDOUTPATH); fi
+	@if [ -d "$(DBG_SDOUTPATH)" ] && [ -z "$$(ls -A $(DBG_SDOUTPATH))" ]; then echo rm -rf $(DBG_SDOUTPATH); rm -rf $(DBG_SDOUTPATH); fi
+	@if [ -d "$(REL_SDOUTPATH)" ] && [ -z "$$(ls -A $(REL_SDOUTPATH))" ]; then echo rm -rf $(REL_SDOUTPATH); rm -rf $(REL_SDOUTPATH); fi
 
 # Clean root folder
 clean: clean1
-	@if [ -d "$(SD_OUT_PATH)" ] && [ -z "$$(ls -A $(SD_OUT_PATH))" ]; then echo rm -df $(SD_OUT_PATH); rm -df $(SD_OUT_PATH); fi
+	@if [ -d "$(SD_OUT_PATH)" ] && [ -z "$$(ls -A $(SD_OUT_PATH))" ]; then echo rm -rf $(SD_OUT_PATH); rm -rf $(SD_OUT_PATH); fi
 
 # ================================
 # Release SD card image file rules

@@ -1,6 +1,7 @@
 #!/bin/bash
 
 if [ -z "${APP_HOME_PATH+x}" ]; then
+	chmod +x ../scripts-env/env-linux.sh
 	source ../scripts-env/env-linux.sh
 fi
 

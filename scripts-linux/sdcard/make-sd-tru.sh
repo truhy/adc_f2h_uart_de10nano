@@ -32,7 +32,7 @@ function cleanup {
 }
 trap cleanup EXIT
 
-if [ "$1" = "debug" ]; then SDBUILD=Debug; else SDBUILD=Release; fi
+if [ "$1" = "debug" ]; then SDBUILD=debug; else SDBUILD=release; fi
 
 # Settings
 SDBUILDPATH=${SD_OUT_PATH}/${SDBUILD}
@@ -46,9 +46,9 @@ SDP3PATH=${SDBUILDPATH}/sd-out/p3
 SDP4PATH=${SDBUILDPATH}/sd-out/p4
 # Mount point paths
 SDP1MPATH=${SDBUILDPATH}/sd-out/p1m
-SDP2MPATH=${SDBUILDPATH}/sd-out/p1m
-SDP3MPATH=${SDBUILDPATH}/sd-out/p1m
-SDP4MPATH=${SDBUILDPATH}/sd-out/p1m
+SDP2MPATH=${SDBUILDPATH}/sd-out/p2m
+SDP3MPATH=${SDBUILDPATH}/sd-out/p3m
+SDP4MPATH=${SDBUILDPATH}/sd-out/p4m
 
 # Format partition and then mount to a loop device. If raw then do nothing
 fmt_mnt() {
@@ -173,12 +173,12 @@ else
 fi
 
 # Create empty SD image file
-mkdir -p "${SDBUILDPATH}"
-echo "Creating file: $(basename ${SDTMP}) (empty SD)"
+mkdir -p "${SDBUILDPATH}/sd-out"
+echo "Creating file: ${SDTMP} (empty SD)"
 dd if="/dev/zero" of="${SDTMP}" bs=${SDSZU} count=${SDSZC} status=none
 
 # Create sfdisk partition info txt
-echo "Creating file: $(basename ${SDPARTINFO}) (partition info)"
+echo "Creating file: ${SDPARTINFO} (partition info)"
 rm -rf "${SDPARTINFO}"
 SDPXOB=$(echo $((2048*512)))
 SDP1SS=$(echo $((${SDP1SB}/512)))

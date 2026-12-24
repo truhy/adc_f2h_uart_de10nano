@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20241227 created by Truong Hy.
+# GNU make file v20261217 created by Truong Hy.
 #
 # Prepares the U-Boot source files for building U-Boot for the Intel Cyclone V SoC FPGA:
 #   - uncompress U-Boot source
@@ -43,8 +43,8 @@ endif
 # Paths
 # =====
 
-DBG_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/Debug
-REL_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/Release
+DBG_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/debug
+REL_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/release
 DBG_UBOOT_SRC_PATH := $(DBG_UBOOT_OUT_PATH)/u-boot
 REL_UBOOT_SRC_PATH := $(REL_UBOOT_OUT_PATH)/u-boot
 
@@ -52,9 +52,9 @@ REL_UBOOT_SRC_PATH := $(REL_UBOOT_OUT_PATH)/u-boot
 # U-Boot replacment modified files
 # ================================
 
-DBG_SRC_FILE1 := Debug/$(UBOOT_PATCH_FOLDER)/$(UBOOT_DEFCONFIG)
+DBG_SRC_FILE1 := debug/$(UBOOT_PATCH_FOLDER)/$(UBOOT_DEFCONFIG)
 DBG_DST_FILE1 := $(DBG_UBOOT_SRC_PATH)/configs/$(UBOOT_DEFCONFIG)
-REL_SRC_FILE1 := Release/$(UBOOT_PATCH_FOLDER)/$(UBOOT_DEFCONFIG)
+REL_SRC_FILE1 := release/$(UBOOT_PATCH_FOLDER)/$(UBOOT_DEFCONFIG)
 REL_DST_FILE1 := $(REL_UBOOT_SRC_PATH)/configs/$(UBOOT_DEFCONFIG)
 
 # ============
@@ -92,12 +92,12 @@ all: release
 clean1:
 	@if [ -d "$(DBG_UBOOT_SRC_PATH)" ]; then echo rm -rf "$(DBG_UBOOT_SRC_PATH)"; rm -rf "$(DBG_UBOOT_SRC_PATH)"; fi
 	@if [ -d "$(REL_UBOOT_SRC_PATH)" ]; then echo rm -rf "$(REL_UBOOT_SRC_PATH)"; rm -rf "$(REL_UBOOT_SRC_PATH)"; fi
-	@if [ -d "$(DBG_UBOOT_OUT_PATH)" ] && [ -z "$$(ls -A $(DBG_UBOOT_OUT_PATH))" ]; then echo rm -df "$(DBG_UBOOT_OUT_PATH)"; rm -df "$(DBG_UBOOT_OUT_PATH)"; fi
-	@if [ -d "$(REL_UBOOT_OUT_PATH)" ] && [ -z "$$(ls -A $(REL_UBOOT_OUT_PATH))" ]; then echo rm -df "$(REL_UBOOT_OUT_PATH)"; rm -df "$(REL_UBOOT_OUT_PATH)"; fi
+	@if [ -d "$(DBG_UBOOT_OUT_PATH)" ] && [ -z "$$(ls -A $(DBG_UBOOT_OUT_PATH))" ]; then echo rm -rf "$(DBG_UBOOT_OUT_PATH)"; rm -rf "$(DBG_UBOOT_OUT_PATH)"; fi
+	@if [ -d "$(REL_UBOOT_OUT_PATH)" ] && [ -z "$$(ls -A $(REL_UBOOT_OUT_PATH))" ]; then echo rm -rf "$(REL_UBOOT_OUT_PATH)"; rm -rf "$(REL_UBOOT_OUT_PATH)"; fi
 
 # Clean root folder
 clean: clean1
-	@if [ -d "$(UBOOT_OUT_PATH)" ] && [ -z "$$(ls -A $(UBOOT_OUT_PATH))" ]; then echo rm -df "$(UBOOT_OUT_PATH)"; rm -df "$(UBOOT_OUT_PATH)"; fi
+	@if [ -d "$(UBOOT_OUT_PATH)" ] && [ -z "$$(ls -A $(UBOOT_OUT_PATH))" ]; then echo rm -rf "$(UBOOT_OUT_PATH)"; rm -rf "$(UBOOT_OUT_PATH)"; fi
 
 # =============
 # Release rules

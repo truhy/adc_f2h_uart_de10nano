@@ -6,20 +6,22 @@ SCRIPT_PATH=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
 SCRIPT_PATH="$(dirname "$SCRIPT_PATH")"
 
 # Tools settings
-TOOLCHAIN_PATH=~/devtools/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin
-OPENOCD_PATH=~/devtools/xpack-openocd-0.12.0-2/bin
+TOOLCHAIN_PATH=~/devtools/xpack-arm-none-eabi-gcc-14.2.1-1.1/bin
+OPENOCD_PATH=~/devtools/xpack-openocd-0.12.0-7/bin
 if [ -z "${QUARTUS_ROOTDIR+x}" ]; then QUARTUS_ROOTDIR=~/intelFPGA_lite/22.1std/quartus/bin; fi
+export CROSS_COMPILE=arm-none-eabi-
 
 # Application settings
 export APP_HOME_PATH=$SCRIPT_PATH
-export APP_OUT_PATH=.
+export APP_OUT_PATH=build
 
 # FPGA settings
 export FPGA_SRC_PATH=source
 export FPGA_PROGRAM_NAME=adc_f2h_uart
 
 # U-Boot settings
-export UBOOT_OUT_PATH=$SCRIPT_PATH
+export ARCH=arm
+export UBOOT_OUT_PATH=$APP_OUT_PATH
 export UBOOT_ZIP=~/devtools/u-boot-2024.04.zip
 export UBOOT_PATCH_FOLDER=u-boot-2024.04-patch
 export UBOOT_BSP_GEN_FOLDER=cv_bsp_generator_202301
@@ -52,8 +54,6 @@ export UBOOT_DEFCONFIG=socfpga_de10_nano_defconfig
 export UBOOT_QTS_FOLDER=board/terasic/de10-nano/qts
 #export UBOOT_QTS_FOLDER=board/terasic/de10-standard/qts
 #export UBOOT_QTS_FOLDER=board/terasic/sockit/qts
-export ARCH=arm
-export CROSS_COMPILE=arm-none-eabi-
 
 # SD card image settings
 export SD_OUT_PATH=$APP_OUT_PATH

@@ -94,8 +94,8 @@
 			The current ADC sample channel number
 
 	Sampling frequency formula:
-	  tcyc = spi_clock / samp_freq
-	  where tcyc is total cycles in ticks of the SPI clock, spi_clock is SPI clock
+		tcyc = spi_clock / samp_freq
+		where tcyc is total cycles in ticks of the SPI clock, spi_clock is SPI clock
 		in Hz, samp_freq is desired sampling frequency in Hz
 		 
 		Example tcyc values using 40MHz SPI clock:

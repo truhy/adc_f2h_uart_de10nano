@@ -1,5 +1,5 @@
 # This is free script released into the public domain.
-# GNU make file v20241019 created by Truong Hy.
+# GNU make file v20261224 created by Truong Hy.
 #
 # Builds SD card image for the Intel Cyclone V SoCFPGA.
 # Depending on the options it will output the following application files:
@@ -45,38 +45,22 @@ ifeq ($(OS),Windows_NT)
 $(error Building SD card image is not supported natively in Windows, use WSL2, Cygwin or MSYS2)
 endif
 
-# These variables are assumed to be set already
-ifndef APP_OUT_PATH
-$(error APP_OUT_PATH environment variable is not set)
-endif
-
-ifndef APP_OUT_FULL_PATH
-$(error APP_OUT_FULL_PATH environment variable is not set)
-endif
-
-ifndef SD_PROGRAM_NAME
-$(error SD_PROGRAM_NAME environment variable is not set)
-endif
-
-ifeq ($(ub),1)
-ifndef UBOOT_DEFCONFIG
-$(error UBOOT_DEFCONFIG env. variable not set, e.g. export UBOOT_DEFCONFIG=socfpga_de10_nano_defconfig)
-endif
-ifndef UBOOT_OUT_PATH
-$(error UBOOT_OUT_PATH env. variable not set)
-endif
-endif
-
-ifndef SD_OUT_PATH
-$(error SD_OUT_PATH environment variable is not set)
-endif
+export CROSS_COMPILE ?= arm-none-eabi-
+export ARCH ?= arm
+export APP_OUT_PATH ?= build
+export SD_PROGRAM_NAME ?= adc_f2h_uart
+export UBOOT_DEFCONFIG ?= socfpga_de10_nano_defconfig
+UBOOT_OUT_PATH ?= $(APP_OUT_PATH)
+SD_OUT_PATH ?= $(APP_OUT_PATH)
+APP_OUT_FULLPATH := $(shell realpath -s $(APP_OUT_PATH))
+UBOOT_OUT_FULLPATH := $(shell realpath -s $(UBOOT_OUT_PATH))
+SD_OUT_FULLPATH := $(shell realpath -s $(SD_OUT_PATH))
+export UBOOT_OUT_PATH := $(UBOOT_OUT_FULLPATH)
+export SD_OUT_PATH := $(SD_OUT_FULLPATH)
 
 # Convert back-slashes
 ifeq ($(OS),Windows_NT)
 APP_OUT_PATH := $(subst \,/,$(APP_OUT_PATH))
-APP_OUT_FULL_PATH := $(subst \,/,$(APP_OUT_FULL_PATH))
-UBOOT_OUT_PATH := $(subst \,/,$(UBOOT_OUT_PATH))
-SD_OUT_PATH := $(subst \,/,$(SD_OUT_PATH))
 endif
 
 # Export some SD card image environment variables
@@ -94,18 +78,15 @@ SD_IN_PATH := scripts-linux/sdcard
 # App settings
 # ============
 
-DBG_PATH1 := $(APP_OUT_PATH)/Debug
-DBG_FULL_PATH1 := $(APP_OUT_FULL_PATH)/Debug
-
-REL_PATH1 := $(APP_OUT_PATH)/Release
-REL_FULL_PATH1 := $(APP_OUT_FULL_PATH)/Release
+DBG_PATH1 := $(APP_OUT_PATH)/debug
+REL_PATH1 := $(APP_OUT_PATH)/release
 
 # =======================
 # U-Boot settings (Debug)
 # =======================
 
-DBG_UBOOT_IN_PATH := $(UBOOT_IN_PATH)/Debug
-DBG_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/Debug
+DBG_UBOOT_IN_PATH := $(UBOOT_IN_PATH)/debug
+DBG_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/debug
 DBG_UBOOT_SRC_PATH := $(DBG_UBOOT_OUT_PATH)/u-boot
 DBG_UBOOT_SUB_PATH := $(DBG_UBOOT_OUT_PATH)/ub-out
 
@@ -126,8 +107,8 @@ DBG_UBOOT_SCRTXT_L5_STR := bridge enable
 # U-Boot settings (Release)
 # =========================
 
-REL_UBOOT_IN_PATH := $(UBOOT_IN_PATH)/Release
-REL_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/Release
+REL_UBOOT_IN_PATH := $(UBOOT_IN_PATH)/release
+REL_UBOOT_OUT_PATH := $(UBOOT_OUT_PATH)/release
 REL_UBOOT_SRC_PATH := $(REL_UBOOT_OUT_PATH)/u-boot
 REL_UBOOT_SUB_PATH := $(REL_UBOOT_OUT_PATH)/ub-out
 
@@ -148,9 +129,9 @@ REL_UBOOT_SCRTXT_L5_STR := bridge enable
 # SD card image partition files (Debug)
 # =====================================
 
-DBG_SD_OUT_PATH := $(SD_OUT_PATH)/Debug
+DBG_SD_OUT_PATH := $(SD_OUT_PATH)/debug
 DBG_SD_OUT_SUB_PATH := $(DBG_SD_OUT_PATH)/sd-out
-DBG_SD_CP_PATH := $(DBG_FULL_PATH1)/sd-out
+DBG_SD_CP_PATH := $(DBG_PATH1)/sd-out
 DBG_SD_IMG := $(DBG_SD_OUT_SUB_PATH)/$(SD_PROGRAM_NAME).sd.img
 DBG_SDCP_IMG := $(DBG_SD_CP_PATH)/$(SD_PROGRAM_NAME).sd.img
 # Intermediate files to copy into the SD image
@@ -159,27 +140,27 @@ DBG_SD_UIMG := $(addprefix $(DBG_SD_OUT_SUB_PATH)/$(SDFATFOLDER)/,$(notdir $(DBG
 DBG_SD_BIN :=  $(addprefix $(DBG_SD_OUT_SUB_PATH)/$(SDFATFOLDER)/,$(notdir $(DBG_BIN1)))
 DBG_SD_SFP := $(addprefix $(DBG_SD_OUT_SUB_PATH)/$(SDA2FOLDER)/,$(notdir $(DBG_UBOOT_SFP)))
 DBG_SD_APP_FMT := $(DBG_SD_OUT_SUB_PATH)/sd_app_fmt.txt
-DBG_SD_FPGA_SRC := $(SD_IN_PATH)/Debug/c5_fpga.rbf
+DBG_SD_FPGA_SRC := $(SD_IN_PATH)/debug/c5_fpga.rbf
 DBG_SD_FPGA := $(addprefix $(DBG_SD_OUT_SUB_PATH)/$(SDFATFOLDER)/,$(notdir $(DBG_SD_FPGA_SRC)))
 
 # Partition 1 user files to copy into the SD image
 ifeq ($(SDP1EXISTS),y)
-DBG_SD_P1UF_SRC := $(wildcard $(SD_IN_PATH)/Debug/p1/*)
+DBG_SD_P1UF_SRC := $(wildcard $(SD_IN_PATH)/debug/p1/*)
 DBG_SD_P1UF := $(addprefix $(DBG_SD_OUT_SUB_PATH)/p1/,$(notdir $(DBG_SD_P1UF_SRC)))
 endif
 # Partition 2 user files to copy into the SD image
 ifeq ($(SDP2EXISTS),y)
-DBG_SD_P2UF_SRC := $(wildcard $(SD_IN_PATH)/Debug/p2/*)
+DBG_SD_P2UF_SRC := $(wildcard $(SD_IN_PATH)/debug/p2/*)
 DBG_SD_P2UF := $(addprefix $(DBG_SD_OUT_SUB_PATH)/p2/,$(notdir $(DBG_SD_P2UF_SRC)))
 endif
 # Partition 3 user files to copy into the SD image
 ifeq ($(SDP3EXISTS),y)
-DBG_SD_P3UF_SRC := $(wildcard $(SD_IN_PATH)/Debug/p3/*)
+DBG_SD_P3UF_SRC := $(wildcard $(SD_IN_PATH)/debug/p3/*)
 DBG_SD_P3UF := $(addprefix $(DBG_SD_OUT_SUB_PATH)/p3/,$(notdir $(DBG_SD_P3UF_SRC)))
 endif
 # Partition 4 user files to copy into the SD image
 ifeq ($(SDP4EXISTS),y)
-DBG_SD_P4UF_SRC := $(wildcard $(SD_IN_PATH)/Debug/p4/*)
+DBG_SD_P4UF_SRC := $(wildcard $(SD_IN_PATH)/debug/p4/*)
 DBG_SD_P4UF := $(addprefix $(DBG_SD_OUT_SUB_PATH)/p4/,$(notdir $(DBG_SD_P4UF_SRC)))
 endif
 
@@ -187,9 +168,9 @@ endif
 # SD card image partition files (Release)
 # =======================================
 
-REL_SD_OUT_PATH := $(SD_OUT_PATH)/Release
+REL_SD_OUT_PATH := $(SD_OUT_PATH)/release
 REL_SD_OUT_SUB_PATH := $(REL_SD_OUT_PATH)/sd-out
-REL_SD_CP_PATH := $(REL_FULL_PATH1)/sd-out
+REL_SD_CP_PATH := $(REL_PATH1)/sd-out
 REL_SD_IMG := $(REL_SD_OUT_SUB_PATH)/$(SD_PROGRAM_NAME).sd.img
 REL_SDCP_IMG := $(REL_SD_CP_PATH)/$(SD_PROGRAM_NAME).sd.img
 # Intermediate files to copy into the SD image
@@ -198,27 +179,27 @@ REL_SD_UIMG := $(addprefix $(REL_SD_OUT_SUB_PATH)/$(SDFATFOLDER)/,$(notdir $(REL
 REL_SD_BIN :=  $(addprefix $(REL_SD_OUT_SUB_PATH)/$(SDFATFOLDER)/,$(notdir $(REL_BIN1)))
 REL_SD_SFP := $(addprefix $(REL_SD_OUT_SUB_PATH)/$(SDA2FOLDER)/,$(notdir $(REL_UBOOT_SFP)))
 REL_SD_APP_FMT := $(REL_SD_OUT_SUB_PATH)/sd_app_fmt.txt
-REL_SD_FPGA_SRC := $(SD_IN_PATH)/Release/c5_fpga.rbf
+REL_SD_FPGA_SRC := $(SD_IN_PATH)/release/c5_fpga.rbf
 REL_SD_FPGA := $(addprefix $(REL_SD_OUT_SUB_PATH)/$(SDFATFOLDER)/,$(notdir $(REL_SD_FPGA_SRC)))
 
 # Partition 1 user files to copy into the SD image
 ifeq ($(SDP1EXISTS),y)
-REL_SD_P1UF_SRC := $(wildcard $(SD_IN_PATH)/Release/p1/*)
+REL_SD_P1UF_SRC := $(wildcard $(SD_IN_PATH)/release/p1/*)
 REL_SD_P1UF := $(addprefix $(REL_SD_OUT_SUB_PATH)/p1/,$(notdir $(REL_SD_P1UF_SRC)))
 endif
 # Partition 2 user files to copy into the SD image
 ifeq ($(SDP2EXISTS),y)
-REL_SD_P2UF_SRC := $(wildcard $(SD_IN_PATH)/Release/p2/*)
+REL_SD_P2UF_SRC := $(wildcard $(SD_IN_PATH)/release/p2/*)
 REL_SD_P2UF := $(addprefix $(REL_SD_OUT_SUB_PATH)/p2/,$(notdir $(REL_SD_P2UF_SRC)))
 endif
 # Partition 3 user files to copy into the SD image
 ifeq ($(SDP3EXISTS),y)
-REL_SD_P3UF_SRC := $(wildcard $(SD_IN_PATH)/Release/p3/*)
+REL_SD_P3UF_SRC := $(wildcard $(SD_IN_PATH)/release/p3/*)
 REL_SD_P3UF := $(addprefix $(REL_SD_OUT_SUB_PATH)/p3/,$(notdir $(REL_SD_P3UF_SRC)))
 endif
 # Partition 4 user files to copy into the SD image
 ifeq ($(SDP4EXISTS),y)
-REL_SD_P4UF_SRC := $(wildcard $(SD_IN_PATH)/Release/p4/*)
+REL_SD_P4UF_SRC := $(wildcard $(SD_IN_PATH)/release/p4/*)
 REL_SD_P4UF := $(addprefix $(REL_SD_OUT_SUB_PATH)/p4/,$(notdir $(REL_SD_P4UF_SRC)))
 endif
 
@@ -267,6 +248,7 @@ ifneq ($(OS),Windows_NT)
 		if [ -d "$(DBG_UBOOT_SUB_PATH)" ]; then echo rm -rf "$(DBG_UBOOT_SUB_PATH)"; rm -rf "$(DBG_UBOOT_SUB_PATH)"; fi; \
 		if [ -d "$(REL_UBOOT_SUB_PATH)" ]; then echo rm -rf "$(REL_UBOOT_SUB_PATH)"; rm -rf "$(REL_UBOOT_SUB_PATH)"; fi; \
 		if [ -d "$(DBG_UBOOT_SRC_PATH)/Makefile)" ]; then make -C "$(DBG_UBOOT_SRC_PATH)" --no-print-directory clean; fi; \
+		if [ -d "$(REL_UBOOT_SRC_PATH)/Makefile)" ]; then make -C "$(REL_UBOOT_SRC_PATH)" --no-print-directory clean; fi; \
 		make -C "$(UBOOT_IN_PATH)" --no-print-directory -f Makefile-prep-ub.mk clean; \
 	fi
 endif
@@ -288,7 +270,7 @@ clean_1:
 
 # Clean root folder
 clean: clean_ub clean_sd clean_1
-	@if [ -d "$(APP_OUT_PATH)" ] && [ -z "$$(ls -A $(APP_OUT_PATH))" ]; then echo rm -df "$(APP_OUT_PATH)"; rm -df "$(APP_OUT_PATH)"; fi
+	@if [ -d "$(APP_OUT_PATH)" ] && [ -z "$$(ls -A $(APP_OUT_PATH))" ]; then echo rm -rf "$(APP_OUT_PATH)"; rm -rf "$(APP_OUT_PATH)"; fi
 
 # ===============================================================
 # Clean temporary files rules (does not remove user target files)
@@ -305,6 +287,7 @@ ifneq ($(OS),Windows_NT)
 		if [ -d "$(DBG_UBOOT_SUB_PATH)" ]; then echo rm -rf "$(DBG_UBOOT_SUB_PATH)"; rm -rf "$(DBG_UBOOT_SUB_PATH)"; fi; \
 		if [ -d "$(REL_UBOOT_SUB_PATH)" ]; then echo rm -rf "$(REL_UBOOT_SUB_PATH)"; rm -rf "$(REL_UBOOT_SUB_PATH)"; fi; \
 		if [ -d "$(DBG_UBOOT_SRC_PATH)/Makefile)" ]; then make -C "$(DBG_UBOOT_SRC_PATH)" --no-print-directory clean; fi; \
+		if [ -d "$(REL_UBOOT_SRC_PATH)/Makefile)" ]; then make -C "$(REL_UBOOT_SRC_PATH)" --no-print-directory clean; fi; \
 		make -C "$(UBOOT_IN_PATH)" --no-print-directory -f Makefile-prep-ub.mk clean; \
 	fi
 endif
